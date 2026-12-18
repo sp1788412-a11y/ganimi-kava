@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ganimi Kava — Indian Guerrilla Archer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101612'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38' fill='%23ff8c1a'%3E%E2%9E%B6%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+    <!-- Top HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-left">
+          <div class="hud-pill health-pill" title="Your Health">
+            <span class="pill-label">HEALTH</span>
+            <div class="bar-track">
+              <div id="hp-bar" class="bar-fill hp-fill"></div>
+            </div>
+            <span id="hp-text" class="pill-val">100</span>
+          </div>
+            <div class="hud-pill stealth-pill" title="Crouch (C) inside green bushes to hide">
+              <span class="pill-label">STEALTH</span>
+              <span id="stealth-badge" class="badge concealed">HIDDEN</span>
+              <div class="bar-track small">
+                <div id="alert-bar" class="bar-fill alert-fill"></div>
+              </div>
+            </div>
+              <div class="hud-pill wind-pill" title="Wind pushes arrows left or right">
+                <span class="pill-label">WIND</span>
+                <span id="wind-arrow" class="wind-dir">→</span>
+                <span id="wind-text" class="pill-val">0</span>
+              </div>
+            </div>
+
+            <div class="hud-center">
+              <div id="mission-title-hud" class="mission-banner">Mission</div>
+              <div id="objective-hud" class="objective-text">Objective</div>
+            </div>
+
+            <div class="hud-right">
+              <button id="btn-reset-range" class="action-pill hidden" title="Reset training targets (T)">Reset</button>
+              <button id="btn-skip-training" class="action-pill primary hidden" title="Go straight to Mission 1">Mission 1 →</button>
+              <div class="hud-pill score-pill">
+                <span class="pill-label">SCORE</span>
+                <span id="score-text" class="pill-val gold">0</span>
+              </div>
+              <button id="btn-mute" class="icon-btn" title="Sound On/Off (M)">🔊</button>
+              <button id="btn-pause" class="icon-btn" title="Controls & Pause (Esc)">⏸</button>
+            </div>
+            <div id="training-checklist" class="training-checklist hidden"></div>
+          </div>
+
+          <!-- Bottom Quiver & Easy Controls Bar -->
+          <div id="quiver-bar" class="quiver-bar hidden">
+            <div class="quiver-slots">
+                <button class="arrow-slot active" data-type="teer" title="Key 1: Standard silent arrow (Unlimited)">
+                  <span class="slot-key">1</span>
+                  <span class="slot-icon">➶</span>
+                  <span class="slot-info">
+                    <span class="slot-name">Teer</span>
+                    <span class="slot-sub">Standard</span>
+                  </span>
+                  <span class="slot-count" id="count-teer">∞</span>
+                </button>
+                  <button class="arrow-slot" data-type="agni" title="Key 2: Fire arrow — burns carts & barrels">
+                    <span class="slot-key">2</span>
+                    <span class="slot-icon">🔥</span>
+                    <span class="slot-info">
+                      <span class="slot-name">Agni</span>
+                      <span class="slot-sub">Fire</span>
+                    </span>
+                    <span class="slot-count" id="count-agni">6</span>
+                  </button>
+                    <button class="arrow-slot" data-type="shabda" title="Key 3: Chime arrow — lures guards away">
+                      <span class="slot-key">3</span>
+                      <span class="slot-icon">🔔</span>
+                      <span class="slot-info">
+                        <span class="slot-name">Shabda</span>
+                        <span class="slot-sub">Decoy</span>
+                      </span>
+                      <span class="slot-count" id="count-shabda">5</span>
+                    </button>
+                      <button class="arrow-slot" data-type="tri" title="Key 4: Fires 3 arrows at once">
+                        <span class="slot-key">4</span>
+                        <span class="slot-icon">➹</span>
+                        <span class="slot-info">
+                          <span class="slot-name">Tri-Baan</span>
+                          <span class="slot-sub">3x Shot</span>
+                        </span>
+                        <span class="slot-count" id="count-tri">4</span>
+                      </button>
+            </div>
+            <div class="controls-hint">
+              <span><b>Hold Click</b> Shoot</span>
+              <span><b>A / D</b> Move</span>
+              <span><b>W / S</b> Climb</span>
+              <span><b>C / Space</b> Hide</span>
+              <span><b>Right Click</b> Cancel</span>
+            </div>
+          </div>
+
+          <!-- Page 1: Simple Welcome Screen -->
+          <div id="welcome-screen" class="overlay">
+            <div class="overlay-card compact welcome-card">
+              <div class="crest-row">
+                <span class="dhwaj">⚑</span>
+                <span class="era-tag">16TH – 17TH CENTURY INDIAN HISTORY</span>
+                <span class="dhwaj">⚑</span>
+              </div>
+              <h1 class="game-title">GANIMI KAVA</h1>
+              <p class="welcome-lead">
+                Welcome to the rugged Sahyadri and Aravalli hills. Step into the role of a swift hill archer practicing
+                <strong>Ganimi Kava</strong>—the art of hit-and-run guerrilla warfare.
+              </p>
+              <div class="welcome-pillars">
+                <span>🎯 Read Wind &amp; Aim</span>
+                <span>🌿 Hide in Forest Cover</span>
+                <span>🔥 Spring Hill Traps</span>
+              </div>
+              <div class="modal-actions welcome-actions">
+                <button id="btn-enter-game" class="btn-primary hero-btn">Enter Game →</button>
+                <button id="btn-welcome-guide" class="btn-secondary">How to Play</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Page 2: Campaign & Level Select -->
+          <div id="title-screen" class="overlay hidden">
+            <div class="overlay-card wide">
+              <div class="crest-row">
+                <span class="dhwaj">⚑</span>
+                <span class="era-tag">CHOOSE YOUR STAGE</span>
+                <span class="dhwaj">⚑</span>
+              </div>
+              <h2 class="modal-title">Campaign Path</h2>
+              <p class="game-subtitle">Begin with Aim &amp; Controls Training, then unlock larger historical ambushes.</p>
+
+              <div class="hero-cta-row">
+                <button id="btn-quick-train" class="btn-primary hero-btn">▶ Start Aim &amp; Controls Training</button>
+                <button id="btn-quick-mission1" class="btn-secondary">Skip to Mission 1 (Small)</button>
+              </div>
+
+              <div id="mission-grid" class="mission-grid"></div>
+
+              <div class="title-footer">
+                <div class="footer-left">
+                  <button id="btn-back-welcome" class="btn-secondary">← Welcome</button>
+                  <button id="btn-how-to" class="btn-secondary">Controls Guide</button>
+                </div>
+                <span class="best-score-label">Total Valor Score: <b id="total-valor">0</b></span>
+              </div>
+            </div>
+          </div>
+
+            <!-- Mission Briefing -->
+            <div id="briefing-screen" class="overlay hidden">
+              <div class="overlay-card">
+                <div class="era-tag" id="brief-era">REGION</div>
+                <h2 id="brief-title" class="modal-title">Mission Title</h2>
+                <p id="brief-history" class="history-note"></p>
+                <div class="brief-objectives">
+                  <h3>Your Goals</h3>
+                  <ul id="brief-obj-list"></ul>
+                </div>
+                <div class="brief-tips" id="brief-tip"></div>
+                <div class="modal-actions">
+                  <button id="btn-back-map" class="btn-secondary">Back to Menu</button>
+                  <button id="btn-start-mission" class="btn-primary">Start Now</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="result-screen" class="overlay hidden">
+              <div class="overlay-card">
+                <div class="era-tag" id="result-tag">REPORT</div>
+                <h2 id="result-title" class="modal-title">Victory!</h2>
+                <p id="result-desc" class="history-note"></p>
+                <div id="result-stats" class="stats-grid"></div>
+                <div class="modal-actions">
+                  <button id="btn-result-map" class="btn-secondary">Main Menu</button>
+                  <button id="btn-result-retry" class="btn-secondary">Replay</button>
+                  <button id="btn-result-next" class="btn-primary">Next Step →</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pause / Controls Guide -->
+            <div id="pause-screen" class="overlay hidden">
+              <div class="overlay-card compact">
+                <h2 class="modal-title">Controls &amp; Tactics</h2>
+                <p class="history-note">Simple controls to master hill-top archery:</p>
+                <div class="manual-list">
+                  <div><b>Aim &amp; Shoot:</b> Hold Left Mouse Button to pull the bowstring, release to fire.</div>
+                  <div><b>Cancel Shot:</b> Right Click (or press R) while aiming.</div>
+                  <div><b>Move &amp; Climb:</b> Press <b>A / D</b> to walk along a ledge, <b>W / S</b> to climb up or
+                    down.</div>
+                  <div><b>Hide in Cover:</b> Stand in a green bush and press <b>C</b> or <b>Space</b> to become
+                    <b>HIDDEN</b> (2x damage!).</div>
+                  <div><b>Arrow Types (1–4):</b> 1 = Standard, 2 = Fire (burns carts/barrels), 3 = Decoy Bell, 4 =
+                    Triple Shot.</div>
+                  <div><b>Traps:</b> Shoot ropes holding boulders/oil pots, or shoot red barrels!</div>
+                </div>
+                <div class="modal-actions">
+                  <button id="btn-pause-map" class="btn-secondary">Main Menu</button>
+                  <button id="btn-pause-restart" class="btn-secondary">Restart</button>
+                  <button id="btn-pause-resume" class="btn-primary">Resume</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <script src="lib/gsap.min.js"></script>
+          <script src="js/audio.js"></script>
+          <script src="js/missions.js"></script>
+          <script src="js/engine.js"></script>
+</body>
+
+</html>
